@@ -1,0 +1,110 @@
+import { URL } from "node:url";
+
+interface RemoteMetadata {
+  title: string | null;
+  description: string | null;
+  imageUrl: string | null;
+}
+
+function decodeBasicEntities(text: string): string {
+  return text
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
+
+function parseMetaTags(html: string): Map<string, string> {
+  const map = new Map<string, string>();
+  const tagRegex = /<meta\s+[^>]*>/gi;
+  const attrRegex = /([^\s=]+)\s*=\s*["']([^"']*)["']/gi;
+
+  for (const tag of html.match(tagRegex) ?? []) {
+    const attributes: Record<string, string> = {};
+    for (const match of tag.matchAll(attrRegex)) {
+      attributes[match[1].toLowerCase()] = match[2];
+    }
+
+    const key = (attributes.property || attributes.name || "").toLowerCase();
+    const value = attributes.content;
+    if (key && value && !map.has(key)) {
+      map.set(key, decodeBasicEntities(value.trim()));
+    }
+  }
+
+  return map;
+}
+
+function extractTitleFromHtml(html: string): string | null {
+  const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  if (!titleMatch) {
+    return null;
+  }
+
+  const normalized = decodeBasicEntities(titleMatch[1].replace(/\s+/g, " ").trim());
+  return normalized.length > 0 ? normalized : null;
+}
+
+function normalizeAbsoluteUrl(baseUrl: string, maybeRelative: string | null): string | null {
+  if (!maybeRelative) {
+    return null;
+  }
+
+  try {
+    return new URL(maybeRelative, baseUrl).href;
+  } catch {
+    return null;
+  }
+}
+
+export function detectSourceKind(inputUrl: string | null): string | null {
+  if (!inputUrl) {
+    return null;
+  }
+
+  try {
+    const host = new URL(inputUrl).hostname.toLowerCase();
+    if (host.includes("imdb.com")) return "imdb";
+    if (host.includes("steampowered.com")) return "steam";
+    if (host.includes("gog.com")) return "gog";
+    if (host.includes("wikipedia.org") || host.includes("fandom.com")) return "wiki";
+    return "other";
+  } catch {
+    return "other";
+  }
+}
+
+export async function fetchRemoteMetadata(inputUrl: string): Promise<RemoteMetadata> {
+  const response = await fetch(inputUrl, {
+    headers: {
+      "user-agent":
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36",
+      accept: "text/html,application/xhtml+xml"
+    },
+    redirect: "follow"
+  });
+
+  if (!response.ok) {
+    throw new Error(`Cannot fetch URL (${response.status})`);
+  }
+
+  const html = await response.text();
+  const metadata = parseMetaTags(html);
+  const title =
+    metadata.get("og:title") ??
+    metadata.get("twitter:title") ??
+    metadata.get("title") ??
+    extractTitleFromHtml(html);
+  const description = metadata.get("og:description") ?? metadata.get("description") ?? null;
+  const imageUrl = normalizeAbsoluteUrl(
+    response.url || inputUrl,
+    metadata.get("og:image") ?? metadata.get("twitter:image") ?? null
+  );
+
+  return {
+    title: title?.trim() || null,
+    description: description?.trim() || null,
+    imageUrl
+  };
+}

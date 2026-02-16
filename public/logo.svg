@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">FliX logo</title>
+  <desc id="desc">Neon purple rounded-square badge with stylized Flix lettering and media icons.</desc>
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f0a1f" />
+      <stop offset="50%" stop-color="#161029" />
+      <stop offset="100%" stop-color="#0b0817" />
+    </linearGradient>
+    <linearGradient id="strokeGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b47dff" />
+      <stop offset="100%" stop-color="#7a2dff" />
+    </linearGradient>
+    <linearGradient id="wordGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f2e6ff" />
+      <stop offset="45%" stop-color="#cc9bff" />
+      <stop offset="100%" stop-color="#6a1fd3" />
+    </linearGradient>
+    <linearGradient id="iconGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d9b5ff" />
+      <stop offset="100%" stop-color="#5a18c6" />
+    </linearGradient>
+    <filter id="outerGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="14" result="blur2" />
+      <feColorMatrix in="blur2" type="matrix" values="1 0 0 0 0  0 0.7 0 0 0  0 0 1 0 0  0 0 0 0.65 0" />
+      <feBlend in="SourceGraphic" mode="screen" />
+    </filter>
+  </defs>
+
+  <rect x="96" y="96" width="832" height="832" rx="96" fill="url(#bgGradient)" />
+  <rect x="96" y="96" width="832" height="832" rx="96" fill="none" stroke="url(#strokeGlow)" stroke-width="5" filter="url(#outerGlow)" />
+
+  <g transform="translate(195 280)" fill="url(#wordGradient)" stroke="#e9d6ff" stroke-opacity="0.25" stroke-width="3" filter="url(#softGlow)">
+    <path d="M0 0h176l-16 56H52l-18 63h112l-15 52H19L0 236h-55L11 0h44z" />
+    <path d="M223 0h50l-67 236h-49L223 0z" />
+    <path d="M300 56h50l-50 180h-50l50-180zM314 0h50l-12 42h-50L314 0z" />
+  </g>
+
+  <g transform="translate(596 300)" stroke="url(#wordGradient)" stroke-width="48" stroke-linecap="round" filter="url(#softGlow)" fill="none">
+    <path d="M0 0l174 228" />
+    <path d="M174 0L0 228" />
+  </g>
+
+  <g fill="#f6e9ff" opacity="0.9">
+    <path d="M558 286l10 24 24 10-24 10-10 24-10-24-24-10 24-10z" />
+    <path d="M332 566l6 14 14 6-14 6-6 14-6-14-14-6 14-6z" />
+    <path d="M374 546l8 18 18 8-18 8-8 18-8-18-18-8 18-8z" />
+  </g>
+
+  <g transform="translate(266 640)" fill="url(#iconGradient)" stroke="#e7d4ff" stroke-opacity="0.4" stroke-width="3">
+    <g transform="rotate(-8 80 60)">
+      <path d="M0 34h162l-10 92H9z" />
+      <path d="M4 6h146l18 28H0z" />
+      <rect x="16" y="44" width="130" height="16" rx="6" fill="#7d2fe8" stroke="none" />
+      <rect x="14" y="68" width="132" height="14" rx="6" fill="#7d2fe8" stroke="none" />
+      <rect x="12" y="90" width="132" height="12" rx="6" fill="#7d2fe8" stroke="none" />
+      <rect x="72" y="88" width="6" height="26" rx="3" fill="#2d0b66" stroke="none" />
+      <rect x="40" y="102" width="72" height="6" rx="3" fill="#2d0b66" stroke="none" />
+      <path d="M10 13h20l-8 12H2zM38 13h20l-8 12H30zM66 13h20l-8 12H58zM94 13h20l-8 12H86zM122 13h20l-8 12h-20z" fill="#f3e7ff" stroke="none" />
+      <circle cx="14" cy="24" r="3.5" fill="#f3e7ff" stroke="none" />
+    </g>
+
+    <g transform="translate(202 10)">
+      <path d="M9 78c7-31 29-52 52-52h79c23 0 45 21 52 52l8 33c4 18-6 33-23 33h-26c-8 0-15-4-20-10l-16-20H87l-16 20c-5 6-12 10-20 10H25c-17 0-27-15-23-33z" />
+      <rect x="47" y="72" width="12" height="36" rx="4" fill="#2d0b66" stroke="none" />
+      <rect x="35" y="84" width="36" height="12" rx="4" fill="#2d0b66" stroke="none" />
+      <circle cx="164" cy="80" r="8" fill="#2d0b66" stroke="none" />
+      <circle cx="182" cy="93" r="8" fill="#2d0b66" stroke="none" />
+      <circle cx="147" cy="97" r="8" fill="#2d0b66" stroke="none" />
+    </g>
+
+    <g transform="translate(456 18)">
+      <path d="M0 44c0-12 10-22 22-22h92c19 0 31 20 21 36l-57 90c-10 16-34 9-34-10V44z" />
+      <path d="M48 64l44 25-44 25z" fill="#2d0b66" stroke="none" />
+    </g>
+  </g>
+</svg>

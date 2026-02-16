@@ -1,0 +1,136 @@
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;700;800&display=swap");
+@import "tailwindcss";
+
+:root {
+  --bg-0: #020308;
+  --bg-1: #070a13;
+  --bg-2: #0f0d18;
+  --text-main: #f3f5fa;
+  --text-muted: #acb5cc;
+  --accent: #ef3f59;
+  --accent-2: #ff7a4b;
+  --line: rgba(255, 255, 255, 0.12);
+  color-scheme: dark;
+}
+
+:root[data-theme="red"] {
+  --bg-0: #030409;
+  --bg-1: #0d080d;
+  --bg-2: #170b12;
+  --text-main: #f9f4f6;
+  --text-muted: #cbbec4;
+  --accent: #ff4867;
+  --accent-2: #ff7a4b;
+  --line: rgba(255, 161, 176, 0.2);
+}
+
+:root[data-theme="blue"] {
+  --bg-0: #03060d;
+  --bg-1: #08101d;
+  --bg-2: #0a1729;
+  --text-main: #f3f7ff;
+  --text-muted: #b4c0d8;
+  --accent: #4aa7ff;
+  --accent-2: #2be2d9;
+  --line: rgba(109, 167, 255, 0.22);
+}
+
+:root[data-theme="purple"] {
+  --bg-0: #05050b;
+  --bg-1: #0e0b1c;
+  --bg-2: #15112a;
+  --text-main: #f6f1ff;
+  --text-muted: #c2b8d7;
+  --accent: #b67bff;
+  --accent-2: #ef77e8;
+  --line: rgba(190, 141, 255, 0.25);
+}
+
+:root[data-theme="amber"] {
+  --bg-0: #070501;
+  --bg-1: #120c04;
+  --bg-2: #1a1206;
+  --text-main: #fff5e7;
+  --text-muted: #d6c3a5;
+  --accent: #ffb22a;
+  --accent-2: #ffe36a;
+  --line: rgba(255, 190, 88, 0.3);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Manrope", "Segoe UI", sans-serif;
+  color: var(--text-main);
+  background:
+    radial-gradient(
+      circle at 8% -10%,
+      color-mix(in oklab, var(--accent) 12%, transparent),
+      transparent 20%
+    ),
+    radial-gradient(
+      circle at 88% -5%,
+      color-mix(in oklab, var(--accent-2) 8%, transparent),
+      transparent 18%
+    ),
+    linear-gradient(178deg, var(--bg-1), var(--bg-0) 58%, #010206 100%);
+}
+
+h1,
+h2,
+h3,
+.display-font {
+  font-family: "Bebas Neue", Impact, sans-serif;
+  letter-spacing: 0.02em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.glass-panel {
+  border: 1px solid var(--line);
+  background: linear-gradient(
+    140deg,
+    color-mix(in oklab, var(--bg-2) 80%, black),
+    color-mix(in oklab, var(--bg-1) 86%, black)
+  );
+  box-shadow:
+    0 15px 50px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+
+.badge-accent {
+  border: 1px solid color-mix(in oklab, var(--accent) 50%, transparent);
+  color: color-mix(in oklab, var(--accent) 85%, #fff);
+  background: color-mix(in oklab, var(--accent) 18%, transparent);
+}
+
+.ring-accent {
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 45%, transparent);
+}
+
+.type-chip {
+  border: 1px solid var(--line);
+  background: color-mix(in oklab, var(--bg-2) 70%, transparent);
+  color: var(--text-muted);
+}
+
+.fancy-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.fancy-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--accent) 40%, transparent);
+  border-radius: 999px;
+}

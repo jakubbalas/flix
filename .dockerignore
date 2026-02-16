@@ -1,0 +1,12 @@
+.git
+.gitignore
+.astro
+dist
+node_modules
+storage
+screens
+oldjournal
+your.db
+*.db
+*.db-shm
+*.db-wal

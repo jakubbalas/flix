@@ -1,0 +1,410 @@
+---
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import { getItemById } from "~/lib/data";
+import { defaultListPath, sanitizeReturnTo, withFrom } from "~/lib/navigation";
+
+const rawId = Number.parseInt(Astro.params.id ?? "", 10);
+const item = Number.isInteger(rawId) ? getItemById(rawId) : null;
+const requestedReturnTo = sanitizeReturnTo(Astro.url.searchParams.get("from"));
+const returnTo = item ? requestedReturnTo ?? defaultListPath(item.type) : "/";
+const backToEntryHref = item ? withFrom(`/items/${item.id}`, returnTo) : "/";
+
+if (!item) {
+  Astro.response.status = 404;
+}
+---
+
+<BaseLayout title={item ? `FliX | Edit ${item.title}` : "FliX | Not Found"}>
+  {
+    item ? (
+      <section class="mx-auto max-w-4xl">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 class="display-font text-5xl sm:text-6xl">Edit Entry</h1>
+            <p class="mt-1 text-sm font-semibold text-white">
+              Currently editing:
+              <span class="text-[color:var(--accent)]">{item.title}</span>
+            </p>
+            <p class="text-sm text-[color:var(--text-muted)]">Update title, dates, review, and media for this entry.</p>
+          </div>
+          <a href={backToEntryHref} class="rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold hover:bg-white/5">
+            Back to entry
+          </a>
+        </div>
+
+        {Astro.url.searchParams.get("error") && (
+          <p class="mb-4 rounded-xl border border-red-300/30 bg-red-500/15 px-4 py-3 text-sm text-red-100">
+            {Astro.url.searchParams.get("error")}
+          </p>
+        )}
+
+        <form id="itemForm" action={`/api/items/${item.id}`} method="post" enctype="multipart/form-data" class="glass-panel rounded-2xl p-5 sm:p-7">
+          <input type="hidden" name="returnTo" value={returnTo} />
+          <div class="grid gap-5 sm:grid-cols-2">
+            <label class="space-y-2">
+              <span class="text-sm font-semibold">Type *</span>
+              <select
+                name="type"
+                id="type"
+                required
+                class="w-full rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--accent)]"
+              >
+                <option value="film" selected={item.type === "film"}>Film</option>
+                <option value="tv" selected={item.type === "tv"}>TV Show</option>
+                <option value="game" selected={item.type === "game"}>Game</option>
+              </select>
+            </label>
+
+            <label class="space-y-2">
+              <span class="text-sm font-semibold">Rating</span>
+              <select
+                name="rating"
+                class="w-full rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--accent)]"
+              >
+                <option value="" selected={item.rating === null}>No rating</option>
+                <option value="1" selected={item.rating === 1}>1 star</option>
+                <option value="2" selected={item.rating === 2}>2 stars</option>
+                <option value="3" selected={item.rating === 3}>3 stars</option>
+                <option value="4" selected={item.rating === 4}>4 stars</option>
+                <option value="5" selected={item.rating === 5}>5 stars</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="mt-5 grid gap-5">
+            <label class="space-y-2">
+              <span class="text-sm font-semibold">Title</span>
+              <input
+                type="text"
+                name="title"
+                value={item.title}
+                placeholder="Optional if source metadata has title"
+                class="w-full rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--accent)]"
+              />
+            </label>
+
+            <label class="space-y-2">
+              <span class="text-sm font-semibold">Source URL</span>
+              <input
+                type="url"
+                name="sourceUrl"
+                value={item.sourceUrl ?? ""}
+                placeholder="TV: IMDb show URL • Games: Steam/GOG/Wiki URL"
+                class="w-full rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--accent)]"
+              />
+            </label>
+          </div>
+
+          <div class="mt-5 grid gap-5 sm:grid-cols-2">
+            <label class="space-y-2">
+              <span class="text-sm font-semibold">Watched/Played Dates</span>
+              <textarea
+                name="watchedDates"
+                rows={5}
+                placeholder="One date per line, YYYY-MM-DD&#10;2025-06-14&#10;2026-01-02"
+                class="w-full rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--accent)]"
+              >{item.watchedDates.join("\n")}</textarea>
+            </label>
+
+            <div class="grid gap-5">
+              <label id="platformField" class="space-y-2">
+                <span class="text-sm font-semibold">Platform (games)</span>
+                <input
+                  id="platformInput"
+                  type="text"
+                  name="platform"
+                  value={item.platform ?? ""}
+                  placeholder="Steam Deck, PC, PS5, Retroid Pocket..."
+                  class="w-full rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--accent)]"
+                />
+              </label>
+
+              <div id="seasonsField" class="space-y-2">
+                <span class="text-sm font-semibold">Seasons (TV shows)</span>
+                <div id="seasonsList" class="space-y-2">
+                  {item.seasons.map((season) => (
+                    <div class="flex items-center gap-2" data-season-row="true">
+                      <input
+                        type="number"
+                        name="seasonNumbers"
+                        min="1"
+                        step="1"
+                        inputmode="numeric"
+                        value={season.seasonNumber}
+                        class="w-full rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--accent)]"
+                      />
+                      <button
+                        type="button"
+                        data-remove-season="true"
+                        title="Remove season"
+                        aria-label="Remove season"
+                        class="shrink-0 rounded-xl border border-red-300/30 bg-red-500/15 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-red-100 hover:bg-red-500/25"
+                      >
+                        -
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <div class="flex items-center gap-2">
+                  <input
+                    id="newSeasonInput"
+                    type="number"
+                    min="1"
+                    step="1"
+                    inputmode="numeric"
+                    placeholder="Season number"
+                    class="w-full rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--accent)]"
+                  />
+                  <button
+                    id="addSeasonButton"
+                    type="button"
+                    class="shrink-0 rounded-xl border border-white/20 px-3 py-2 text-xs font-semibold uppercase tracking-wide hover:bg-white/10"
+                  >
+                    Add
+                  </button>
+                </div>
+                <p class="text-xs text-[color:var(--text-muted)]">
+                  Ratings stay on the main show entry, not on individual seasons.
+                </p>
+              </div>
+
+              <label class="space-y-2">
+                <span class="text-sm font-semibold">Artwork File (optional)</span>
+                <input
+                  type="file"
+                  name="artworkFile"
+                  accept="image/*"
+                  class="w-full rounded-xl border border-dashed border-white/20 bg-black/20 px-3 py-2 text-sm"
+                />
+                <p class="text-xs text-[color:var(--text-muted)]">
+                  Uploading a file replaces the current artwork.
+                </p>
+              </label>
+            </div>
+          </div>
+
+          <div class="mt-5 grid gap-5">
+            <label class="space-y-2">
+              <span class="text-sm font-semibold">Review</span>
+              <textarea
+                name="review"
+                rows={7}
+                placeholder="Your thoughts, notes, favorite scenes, performance comments, etc."
+                class="w-full rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--accent)]"
+              >{item.review ?? ""}</textarea>
+            </label>
+
+            <label class="space-y-2">
+              <span class="text-sm font-semibold">Add Review Images</span>
+              <input
+                type="file"
+                name="reviewImages"
+                accept="image/*"
+                multiple
+                class="w-full rounded-xl border border-dashed border-white/20 bg-black/20 px-3 py-2 text-sm"
+              />
+              <p class="text-xs text-[color:var(--text-muted)]">New uploads are added to the existing review gallery.</p>
+            </label>
+          </div>
+
+          <div class="mt-7 flex flex-wrap items-center justify-between gap-4">
+            <p class="text-xs text-[color:var(--text-muted)]">Leave any field blank to clear it, except title when no metadata is available.</p>
+            <button type="submit" class="rounded-xl bg-[color:var(--accent)] px-5 py-2 text-sm font-bold text-black">
+              Save changes
+            </button>
+          </div>
+        </form>
+      </section>
+    ) : (
+      <section class="glass-panel rounded-2xl p-8 text-center">
+        <h1 class="display-font text-5xl">Entry not found</h1>
+        <p class="mt-2 text-sm text-[color:var(--text-muted)]">The requested item does not exist.</p>
+        <a href="/" class="mt-5 inline-block rounded-xl bg-[color:var(--accent)] px-4 py-2 text-sm font-bold text-black">
+          Back home
+        </a>
+      </section>
+    )
+  }
+
+  <div
+    id="savingOverlay"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm"
+    aria-hidden="true"
+  >
+    <div class="glass-panel rounded-2xl px-6 py-5 text-center">
+      <p class="display-font text-4xl leading-none">Saving</p>
+      <p class="mt-2 text-sm text-[color:var(--text-muted)]">Please wait while we process metadata and artwork.</p>
+    </div>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const form = document.getElementById("itemForm");
+      const select = document.getElementById("type");
+      const platformField = document.getElementById("platformField");
+      const platformInput = document.getElementById("platformInput");
+      const seasonsField = document.getElementById("seasonsField");
+      const seasonsList = document.getElementById("seasonsList");
+      const newSeasonInput = document.getElementById("newSeasonInput");
+      const addSeasonButton = document.getElementById("addSeasonButton");
+      const overlay = document.getElementById("savingOverlay");
+
+      if (
+        !(select instanceof HTMLSelectElement) ||
+        !(platformField instanceof HTMLElement) ||
+        !(platformInput instanceof HTMLInputElement) ||
+        !(seasonsField instanceof HTMLElement) ||
+        !(seasonsList instanceof HTMLElement) ||
+        !(newSeasonInput instanceof HTMLInputElement) ||
+        !(addSeasonButton instanceof HTMLButtonElement)
+      ) {
+        return;
+      }
+
+      const normalizeSeasonNumber = (rawValue) => {
+        const value = rawValue.trim();
+        if (!value) {
+          return null;
+        }
+
+        if (!/^\d+$/.test(value)) {
+          return null;
+        }
+
+        const parsed = Number.parseInt(value, 10);
+        if (!Number.isInteger(parsed) || parsed < 1) {
+          return null;
+        }
+
+        return parsed;
+      };
+
+      const hasSeason = (seasonNumber) => {
+        const existingInputs = seasonsList.querySelectorAll('input[name="seasonNumbers"]');
+        for (const input of existingInputs) {
+          if (!(input instanceof HTMLInputElement)) {
+            continue;
+          }
+
+          const existingValue = normalizeSeasonNumber(input.value);
+          if (existingValue === seasonNumber) {
+            return true;
+          }
+        }
+
+        return false;
+      };
+
+      const createSeasonRow = (seasonNumber) => {
+        const row = document.createElement("div");
+        row.className = "flex items-center gap-2";
+        row.dataset.seasonRow = "true";
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.name = "seasonNumbers";
+        input.min = "1";
+        input.step = "1";
+        input.inputMode = "numeric";
+        input.value = String(seasonNumber);
+        input.className =
+          "w-full rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--accent)]";
+
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.dataset.removeSeason = "true";
+        removeButton.title = "Remove season";
+        removeButton.setAttribute("aria-label", "Remove season");
+        removeButton.className =
+          "shrink-0 rounded-xl border border-red-300/30 bg-red-500/15 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-red-100 hover:bg-red-500/25";
+        removeButton.textContent = "-";
+
+        row.append(input, removeButton);
+        return row;
+      };
+
+      const addSeason = (rawValue) => {
+        const seasonNumber = normalizeSeasonNumber(rawValue);
+        if (seasonNumber === null || hasSeason(seasonNumber)) {
+          return;
+        }
+
+        seasonsList.append(createSeasonRow(seasonNumber));
+        sync();
+      };
+
+      const sync = () => {
+        const isGame = select.value === "game";
+        const isTv = select.value === "tv";
+        platformField.style.display = isGame ? "" : "none";
+        platformInput.disabled = !isGame;
+
+        seasonsField.style.display = isTv ? "" : "none";
+        newSeasonInput.disabled = !isTv;
+        addSeasonButton.disabled = !isTv;
+
+        const seasonInputs = seasonsList.querySelectorAll('input[name="seasonNumbers"]');
+        for (const input of seasonInputs) {
+          if (input instanceof HTMLInputElement) {
+            input.disabled = !isTv;
+          }
+        }
+      };
+
+      addSeasonButton.addEventListener("click", () => {
+        addSeason(newSeasonInput.value);
+        newSeasonInput.value = "";
+        newSeasonInput.focus();
+      });
+
+      newSeasonInput.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter") {
+          return;
+        }
+
+        event.preventDefault();
+        addSeasonButton.click();
+      });
+
+      seasonsList.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLButtonElement) || target.dataset.removeSeason !== "true") {
+          return;
+        }
+
+        const row = target.closest('[data-season-row="true"]');
+        if (row instanceof HTMLElement) {
+          row.remove();
+        }
+      });
+
+      select.addEventListener("change", sync);
+      sync();
+
+      if (!(form instanceof HTMLFormElement)) {
+        return;
+      }
+
+      let submitting = false;
+      form.addEventListener("submit", (event) => {
+        if (submitting) {
+          event.preventDefault();
+          return;
+        }
+
+        submitting = true;
+        const submitButton = form.querySelector('button[type="submit"]');
+        if (submitButton instanceof HTMLButtonElement) {
+          submitButton.disabled = true;
+          submitButton.textContent = "Saving...";
+        }
+
+        if (overlay instanceof HTMLElement) {
+          overlay.classList.remove("hidden");
+          overlay.classList.add("flex");
+          overlay.setAttribute("aria-hidden", "false");
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

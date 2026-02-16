@@ -1,0 +1,48 @@
+---
+import { formatDate, starsFromRating, typeLabel } from "~/lib/format";
+import { withFrom } from "~/lib/navigation";
+import type { ItemSummary } from "~/lib/types";
+
+interface Props {
+  item: ItemSummary;
+  compact?: boolean;
+}
+
+const { item, compact = false } = Astro.props as Props;
+const fallbackBackground = `linear-gradient(135deg, color-mix(in oklab, var(--accent) 55%, #000), color-mix(in oklab, var(--accent-2) 55%, #000))`;
+const returnTo = `${Astro.url.pathname}${Astro.url.search}`;
+const detailHref = withFrom(`/items/${item.id}`, returnTo);
+---
+
+<article class={`glass-panel overflow-hidden rounded-2xl transition hover:-translate-y-0.5 ${compact ? "" : "h-full"}`}>
+  <a href={detailHref} class="block">
+    <div class={`${compact ? "aspect-[4/5]" : "aspect-[16/10]"} relative overflow-hidden`}>
+      {
+        item.artworkUrl ? (
+          <img src={item.artworkUrl} alt={`${item.title} artwork`} loading="lazy" class="h-full w-full object-cover transition duration-300 hover:scale-105" />
+        ) : (
+          <div style={`background:${fallbackBackground}`} class="h-full w-full" />
+        )
+      }
+      <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
+      <div class="absolute left-3 top-3 rounded-full bg-black/65 px-2 py-1 text-[10px] font-semibold tracking-wide uppercase">
+        {typeLabel(item.type)}
+      </div>
+      {item.rating && (
+        <div class="absolute right-3 top-3 rounded-full bg-black/75 px-2 py-1 text-xs">{starsFromRating(item.rating)}</div>
+      )}
+      <div class="absolute bottom-0 left-0 right-0 p-3">
+        <h3 class="line-clamp-2 text-lg font-extrabold">{item.title}</h3>
+        <div class="mt-2 flex flex-wrap gap-2 text-xs text-white/80">
+          <span class="type-chip rounded-full px-2 py-1">{formatDate(item.lastWatched)}</span>
+          {item.type === "tv" && item.seasonCount > 0 && (
+            <span class="type-chip rounded-full px-2 py-1">
+              {item.seasonCount} season{item.seasonCount === 1 ? "" : "s"}
+            </span>
+          )}
+          {item.platform && <span class="type-chip rounded-full px-2 py-1">{item.platform}</span>}
+        </div>
+      </div>
+    </div>
+  </a>
+</article>

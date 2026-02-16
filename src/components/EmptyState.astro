@@ -1,0 +1,20 @@
+---
+interface Props {
+  title: string;
+  message: string;
+  href?: string;
+  ctaLabel?: string;
+}
+
+const { title, message, href, ctaLabel = "Add one now" } = Astro.props as Props;
+---
+
+<section class="glass-panel rounded-2xl p-8 text-center">
+  <h2 class="display-font text-4xl">{title}</h2>
+  <p class="mx-auto mt-2 max-w-xl text-sm text-[color:var(--text-muted)]">{message}</p>
+  {href && (
+    <a href={href} class="mt-5 inline-block rounded-xl bg-[color:var(--accent)] px-4 py-2 text-sm font-bold text-black">
+      {ctaLabel}
+    </a>
+  )}
+</section>

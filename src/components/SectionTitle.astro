@@ -1,0 +1,22 @@
+---
+interface Props {
+  title: string;
+  subtitle?: string;
+  href?: string;
+  hrefLabel?: string;
+}
+
+const { title, subtitle, href, hrefLabel = "View all" } = Astro.props as Props;
+---
+
+<div class="mb-4 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h2 class="display-font text-4xl leading-none sm:text-5xl">{title}</h2>
+    {subtitle && <p class="mt-1 text-sm text-[color:var(--text-muted)]">{subtitle}</p>}
+  </div>
+  {href && (
+    <a href={href} class="badge-accent rounded-full px-3 py-1 text-xs font-semibold tracking-wide uppercase">
+      {hrefLabel}
+    </a>
+  )}
+</div>

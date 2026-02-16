@@ -1,0 +1,96 @@
+---
+import "~/styles/global.css";
+import { hasUnratedItems } from "~/lib/data";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = "FliX", description = "A journal of films, TV shows, and games." } =
+  Astro.props as Props;
+const showTodoLink = hasUnratedItems();
+---
+
+<!doctype html>
+<html lang="en" data-theme="red">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem("flix-theme");
+        const allowed = ["red", "blue", "purple", "amber"];
+        if (stored && allowed.includes(stored)) {
+          document.documentElement.setAttribute("data-theme", stored);
+        }
+      })();
+    </script>
+  </head>
+  <body class="fancy-scroll min-h-screen">
+    <div class="mx-auto w-full max-w-[1320px] px-4 pb-14 pt-5 sm:px-8 sm:pt-7">
+      <header class="glass-panel mb-8 flex flex-col gap-5 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div class="flex items-center gap-3">
+          <a href="/" class="inline-flex items-center gap-3">
+            <img src="/logo.png" alt="FliX logo mark" class="h-11 w-11 rounded-xl" />
+            <div>
+              <p class="display-font text-4xl leading-none">FliX</p>
+            </div>
+          </a>
+        </div>
+
+        <nav class="flex flex-wrap items-center gap-2 text-sm font-semibold sm:justify-center">
+          <a class="rounded-lg px-3 py-2 hover:bg-white/5" href="/">Home</a>
+          <a class="rounded-lg px-3 py-2 hover:bg-white/5" href="/films">Films</a>
+          <a class="rounded-lg px-3 py-2 hover:bg-white/5" href="/tv">TV Shows</a>
+          <a class="rounded-lg px-3 py-2 hover:bg-white/5" href="/games">Games</a>
+          {showTodoLink && <a class="rounded-lg px-3 py-2 hover:bg-white/5" href="/todo">Todo</a>}
+          <a class="rounded-lg px-3 py-2 hover:bg-white/5" href="/timeline">Timeline</a>
+          <a class="rounded-lg px-3 py-2 hover:bg-white/5" href="/search">Search</a>
+          <a class="rounded-lg bg-[color:var(--accent)] px-3 py-2 text-black" href="/add">Add</a>
+        </nav>
+
+        <div class="flex items-center gap-2" aria-label="Theme switcher">
+          <button type="button" class="theme-btn h-8 w-8 rounded-full border border-white/20 bg-[#ff4867]" data-theme-option="red" title="Crimson"></button>
+          <button type="button" class="theme-btn h-8 w-8 rounded-full border border-white/20 bg-[#4aa7ff]" data-theme-option="blue" title="Blue"></button>
+          <button type="button" class="theme-btn h-8 w-8 rounded-full border border-white/20 bg-[#b67bff]" data-theme-option="purple" title="Purple"></button>
+          <button type="button" class="theme-btn h-8 w-8 rounded-full border border-white/20 bg-[#ffb22a]" data-theme-option="amber" title="Amber"></button>
+        </div>
+      </header>
+      <main>
+        <slot />
+      </main>
+    </div>
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const buttons = Array.from(document.querySelectorAll(".theme-btn"));
+
+        const apply = (theme) => {
+          root.setAttribute("data-theme", theme);
+          localStorage.setItem("flix-theme", theme);
+          buttons.forEach((button) => {
+            if (!(button instanceof HTMLButtonElement)) return;
+            button.classList.toggle("ring-accent", button.dataset.themeOption === theme);
+          });
+        };
+
+        const current = root.getAttribute("data-theme") || "red";
+        apply(current);
+
+        buttons.forEach((button) => {
+          if (!(button instanceof HTMLButtonElement)) return;
+          button.addEventListener("click", () => {
+            const selected = button.dataset.themeOption;
+            if (!selected) return;
+            apply(selected);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

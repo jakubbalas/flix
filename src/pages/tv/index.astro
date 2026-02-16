@@ -1,0 +1,24 @@
+---
+import EmptyState from "~/components/EmptyState.astro";
+import ItemCard from "~/components/ItemCard.astro";
+import SectionTitle from "~/components/SectionTitle.astro";
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import { getItemsByType } from "~/lib/data";
+
+const items = getItemsByType("tv");
+---
+
+<BaseLayout title="FliX | TV Shows">
+  <section>
+    <SectionTitle title="TV Shows" subtitle="One entry per show, with seasons grouped inside." />
+    {items.length ? (
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {items.map((item) => (
+          <ItemCard item={item} compact />
+        ))}
+      </div>
+    ) : (
+      <EmptyState title="No TV shows logged" message="Add a show once, then track all seasons under it." href="/add" />
+    )}
+  </section>
+</BaseLayout>

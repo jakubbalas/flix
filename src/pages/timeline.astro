@@ -1,0 +1,65 @@
+---
+import EmptyState from "~/components/EmptyState.astro";
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import { getTimelineItems } from "~/lib/data";
+import { formatDate, starsFromRating, typeLabel } from "~/lib/format";
+import { withFrom } from "~/lib/navigation";
+import type { ItemSummary, ItemType } from "~/lib/types";
+
+const timelineItems = getTimelineItems();
+const returnTo = `${Astro.url.pathname}${Astro.url.search}`;
+const groupedByYear = new Map<string, Record<ItemType, ItemSummary[]>>();
+const typeOrder: ItemType[] = ["film", "tv", "game"];
+
+for (const item of timelineItems) {
+  const year = (item.lastWatched || item.createdAt).slice(0, 4);
+  if (!groupedByYear.has(year)) {
+    groupedByYear.set(year, { film: [], tv: [], game: [] });
+  }
+
+  groupedByYear.get(year)?.[item.type].push(item);
+}
+
+const orderedYears = Array.from(groupedByYear.keys()).sort((a, b) => b.localeCompare(a));
+---
+
+<BaseLayout title="FliX | Timeline">
+  <section>
+    <h1 class="display-font text-5xl sm:text-6xl">Timeline</h1>
+    <p class="mb-6 text-sm text-[color:var(--text-muted)]">Your history grouped by year and media type.</p>
+  </section>
+
+  {orderedYears.length === 0 ? (
+    <EmptyState title="Timeline is empty" message="Start adding entries to build your yearly log." href="/add" />
+  ) : (
+    <section class="space-y-7">
+      {orderedYears.map((year) => (
+        <article class="glass-panel rounded-2xl p-5 sm:p-7">
+          <h2 class="display-font mb-4 text-5xl">{year}</h2>
+          <div class="space-y-6">
+            {typeOrder.map((type) =>
+              groupedByYear.get(year)?.[type].length ? (
+                <div>
+                  <h3 class="mb-2 text-sm font-semibold tracking-wide text-[color:var(--text-muted)] uppercase">
+                    {typeLabel(type)}
+                  </h3>
+                  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {groupedByYear.get(year)?.[type].map((item) => (
+                      <a href={withFrom(`/items/${item.id}`, returnTo)} class="rounded-xl border border-white/10 bg-black/30 p-3 transition hover:border-white/25">
+                        <p class="line-clamp-1 text-sm font-bold">{item.title}</p>
+                        <p class="text-xs text-[color:var(--text-muted)]">
+                          {formatDate(item.lastWatched)} • {starsFromRating(item.rating)}
+                          {item.platform ? ` • ${item.platform}` : ""}
+                        </p>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              ) : null
+            )}
+          </div>
+        </article>
+      ))}
+    </section>
+  )}
+</BaseLayout>

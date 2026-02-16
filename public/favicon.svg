@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">FliX favicon</title>
+  <defs>
+    <linearGradient id="favBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#120a24" />
+      <stop offset="100%" stop-color="#080612" />
+    </linearGradient>
+    <linearGradient id="favStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b67bff" />
+      <stop offset="100%" stop-color="#6d1ee5" />
+    </linearGradient>
+    <linearGradient id="favMark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f3e8ff" />
+      <stop offset="50%" stop-color="#cf9dff" />
+      <stop offset="100%" stop-color="#6f24da" />
+    </linearGradient>
+    <filter id="favGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="g" />
+      <feMerge>
+        <feMergeNode in="g" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="16" y="16" width="224" height="224" rx="36" fill="url(#favBg)" />
+  <rect x="16" y="16" width="224" height="224" rx="36" fill="none" stroke="url(#favStroke)" stroke-width="4" filter="url(#favGlow)" />
+
+  <g transform="translate(20 0)">
+    <g fill="url(#favMark)" filter="url(#favGlow)">
+      <path d="M46 58h62v14H62v16h40v14H62v26H46z" />
+      <path d="M120 58h16v56h34v14h-50z" />
+      <path d="M46 142h16v56H46z" />
+    </g>
+
+    <g stroke="url(#favMark)" stroke-width="14" stroke-linecap="round" fill="none" filter="url(#favGlow)">
+      <path d="M120 142l38 56" />
+      <path d="M158 142l-38 56" />
+    </g>
+  </g>
+</svg>

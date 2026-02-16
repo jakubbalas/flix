@@ -1,0 +1,48 @@
+---
+import EmptyState from "~/components/EmptyState.astro";
+import ItemCard from "~/components/ItemCard.astro";
+import SectionTitle from "~/components/SectionTitle.astro";
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import { searchItems } from "~/lib/data";
+
+const query = Astro.url.searchParams.get("q")?.trim() ?? "";
+const results = query.length ? searchItems(query) : [];
+---
+
+<BaseLayout title="FliX | Search">
+  <section class="mb-8">
+    <SectionTitle title="Search" subtitle="Look up entries by title, review text, platform, or source link." />
+    <form method="get" class="glass-panel flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center">
+      <input
+        type="search"
+        name="q"
+        value={query}
+        placeholder="Try: Last of Us, Steam Deck, horror, etc."
+        class="w-full rounded-xl border border-white/15 bg-black/35 px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--accent)]"
+      />
+      <button type="submit" class="rounded-xl bg-[color:var(--accent)] px-5 py-2 text-sm font-bold text-black">Search</button>
+    </form>
+  </section>
+
+  {query.length === 0 ? (
+    <EmptyState title="Search is empty" message="Enter a keyword to scan your film, TV, and game logs." />
+  ) : results.length === 0 ? (
+    <EmptyState
+      title="No matching results"
+      message={`No entries matched "${query}". Try broader keywords or add new items.`}
+      href="/add"
+      ctaLabel="Add entry"
+    />
+  ) : (
+    <section>
+      <p class="mb-3 text-sm text-[color:var(--text-muted)]">
+        Found {results.length} result{results.length === 1 ? "" : "s"} for "{query}".
+      </p>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {results.map((item) => (
+          <ItemCard item={item} compact />
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>
