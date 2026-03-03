@@ -146,6 +146,14 @@ To change the host port for dev, set `FLIX_DEV_HOST_PORT` in your `.env`.
 - `FLIX_DEV_HOST_PORT`
   - Host port mapped to container port `4321` for the `dev` profile.
   - Default: `4321`
+- `FLIX_CHECK_ORIGIN`
+  - Enables Astro's CSRF origin check for form/API `POST` requests.
+  - Default: `true`
+  - Set to `false` only when running behind a reverse proxy that does not forward host/proto correctly.
+- `FLIX_ALLOWED_DOMAINS`
+  - Comma-separated trusted hostnames/domains for proxy setups when `FLIX_CHECK_ORIGIN=true`.
+  - Supports `domain.tld` (assumes `https`) or full URLs like `https://domain.tld:443`.
+  - Example: `FLIX_ALLOWED_DOMAINS=flix.balas.io`
 
 ## Notes
 

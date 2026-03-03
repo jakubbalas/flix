@@ -10,6 +10,8 @@ services:
       FLIX_STORAGE_DIR: storage
       FLIX_DB_PATH: storage/flix.db
       FLIX_RECENT_LIMIT: "12"
+      FLIX_CHECK_ORIGIN: "${FLIX_CHECK_ORIGIN:-true}"
+      FLIX_ALLOWED_DOMAINS: "${FLIX_ALLOWED_DOMAINS:-}"
     volumes:
       - ./storage:/app/storage
     restart: unless-stopped
@@ -26,6 +28,8 @@ services:
       FLIX_STORAGE_DIR: storage
       FLIX_DB_PATH: storage/flix.db
       FLIX_RECENT_LIMIT: "12"
+      FLIX_CHECK_ORIGIN: "${FLIX_CHECK_ORIGIN:-true}"
+      FLIX_ALLOWED_DOMAINS: "${FLIX_ALLOWED_DOMAINS:-}"
     volumes:
       - ./storage:/app/storage
     develop:
