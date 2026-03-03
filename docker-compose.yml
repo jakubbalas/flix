@@ -4,6 +4,9 @@ services:
     build:
       context: .
       target: runtime
+      args:
+        FLIX_CHECK_ORIGIN: "${FLIX_CHECK_ORIGIN:-true}"
+        FLIX_ALLOWED_DOMAINS: "${FLIX_ALLOWED_DOMAINS:-}"
     ports:
       - "${FLIX_PROD_HOST_PORT:-4321}:4321"
     environment:
