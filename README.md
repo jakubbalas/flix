@@ -110,6 +110,8 @@ docker compose --profile prod up --build -d
 
 App URL: `http://localhost:4321`
 
+To change the host port, set `FLIX_PROD_HOST_PORT` in your `.env` before starting Compose.
+
 ### Dev container with Compose watch
 
 Start the dev service with live sync/rebuild:
@@ -125,6 +127,8 @@ Compose watch behavior in this repo:
 
 The SQLite DB and media files are persisted via bind mount `./storage:/app/storage`.
 
+To change the host port for dev, set `FLIX_DEV_HOST_PORT` in your `.env`.
+
 ## Environment Variables
 
 - `FLIX_DB_PATH`
@@ -136,6 +140,12 @@ The SQLite DB and media files are persisted via bind mount `./storage:/app/stora
 - `FLIX_RECENT_LIMIT`
   - Number of recent items shown on home page.
   - Default: `12`
+- `FLIX_PROD_HOST_PORT`
+  - Host port mapped to container port `4321` for the `prod` profile.
+  - Default: `4321`
+- `FLIX_DEV_HOST_PORT`
+  - Host port mapped to container port `4321` for the `dev` profile.
+  - Default: `4321`
 
 ## Notes
 

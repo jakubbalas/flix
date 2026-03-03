@@ -5,7 +5,7 @@ services:
       context: .
       target: runtime
     ports:
-      - "4321:4321"
+      - "${FLIX_PROD_HOST_PORT:-4321}:4321"
     environment:
       FLIX_STORAGE_DIR: storage
       FLIX_DB_PATH: storage/flix.db
@@ -21,7 +21,7 @@ services:
       target: dev
     command: npm run dev -- --host 0.0.0.0 --port 4321
     ports:
-      - "4321:4321"
+      - "${FLIX_DEV_HOST_PORT:-4321}:4321"
     environment:
       FLIX_STORAGE_DIR: storage
       FLIX_DB_PATH: storage/flix.db
