@@ -177,7 +177,20 @@ if (!item) {
                   class="w-full rounded-xl border border-dashed border-white/20 bg-black/20 px-3 py-2 text-sm"
                 />
                 <p class="text-xs text-[color:var(--text-muted)]">
-                  Uploading a file replaces the current artwork.
+                  Uploading a file replaces the current artwork and takes priority over URL.
+                </p>
+              </label>
+
+              <label class="space-y-2">
+                <span class="text-sm font-semibold">Artwork URL (optional)</span>
+                <input
+                  type="url"
+                  name="artworkUrl"
+                  placeholder="https://example.com/poster.jpg"
+                  class="w-full rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--accent)]"
+                />
+                <p class="text-xs text-[color:var(--text-muted)]">
+                  Provide a URL to replace the current artwork without uploading a file.
                 </p>
               </label>
             </div>

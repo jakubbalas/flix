@@ -172,19 +172,21 @@ export async function POST({
   const manualTitle = normalizeTextValue(formData.get("title"));
   const review = normalizeTextValue(formData.get("review"));
   const platform = normalizeTextValue(formData.get("platform"));
+  const manualArtworkUrl = normalizeTextValue(formData.get("artworkUrl"));
   const rating = parseRating(formData.get("rating"));
   const watchedDates = parseDates(formData.get("watchedDates"));
   const seasons = type === "tv" ? parseSeasons(formData) : [];
   const manualArtworkFile = formData.get("artworkFile");
   const hasManualArtworkUpload =
     manualArtworkFile instanceof File && manualArtworkFile.size > 0;
+  const hasManualArtworkUrl = Boolean(manualArtworkUrl);
   const sourceChanged = sourceUrl !== existingItem.sourceUrl;
 
   let inferredTitle: string | null = null;
   let inferredArtworkUrl: string | null = null;
   const needsMetadataForTitle = sourceChanged && !manualTitle;
   const needsMetadataForArtwork =
-    !hasManualArtworkUpload && !existingItem.artworkPath;
+    !hasManualArtworkUpload && !hasManualArtworkUrl && !existingItem.artworkPath;
   const shouldFetchMetadata =
     Boolean(sourceUrl) && (needsMetadataForTitle || needsMetadataForArtwork);
   if (sourceUrl && shouldFetchMetadata) {
@@ -209,6 +211,19 @@ export async function POST({
   let artworkPath: string | null = existingItem.artworkPath;
   if (hasManualArtworkUpload && manualArtworkFile instanceof File) {
     artworkPath = await saveUploadedImage(manualArtworkFile, `${type}/artwork`);
+  } else if (manualArtworkUrl) {
+    try {
+      artworkPath = await downloadRemoteImage(
+        manualArtworkUrl,
+        `${type}/artwork`,
+      );
+    } catch {
+      return redirectWithError(
+        itemId,
+        "Could not download artwork from that URL.",
+        returnTo,
+      );
+    }
   } else if (!artworkPath && inferredArtworkUrl) {
     try {
       artworkPath = await downloadRemoteImage(

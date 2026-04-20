@@ -6,6 +6,14 @@ interface RemoteMetadata {
   imageUrl: string | null;
 }
 
+interface ImdbSuggestionEntry {
+  id?: string;
+  l?: string;
+  i?: {
+    imageUrl?: string;
+  };
+}
+
 function decodeBasicEntities(text: string): string {
   return text
     .replace(/&amp;/g, "&")
@@ -75,7 +83,61 @@ export function detectSourceKind(inputUrl: string | null): string | null {
   }
 }
 
+function extractImdbTitleId(inputUrl: string): string | null {
+  const match = inputUrl.match(/\/title\/(tt\d+)|\b(tt\d+)\b/i);
+  return match?.[1] ?? match?.[2] ?? null;
+}
+
+async function fetchImdbSuggestionMetadata(inputUrl: string): Promise<RemoteMetadata | null> {
+  const imdbTitleId = extractImdbTitleId(inputUrl);
+  if (!imdbTitleId) {
+    return null;
+  }
+
+  const response = await fetch(
+    `https://v2.sg.media-imdb.com/suggestion/t/${imdbTitleId}.json`,
+    {
+      headers: {
+        "user-agent":
+          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36",
+        accept: "application/json"
+      },
+      redirect: "follow"
+    }
+  );
+
+  if (!response.ok) {
+    return null;
+  }
+
+  const payload = (await response.json()) as { d?: ImdbSuggestionEntry[] };
+  const exactMatch = payload.d?.find(
+    (entry) => entry.id?.toLowerCase() === imdbTitleId.toLowerCase()
+  );
+
+  if (!exactMatch) {
+    return null;
+  }
+
+  return {
+    title: exactMatch.l?.trim() || null,
+    description: null,
+    imageUrl: exactMatch.i?.imageUrl ?? null
+  };
+}
+
 export async function fetchRemoteMetadata(inputUrl: string): Promise<RemoteMetadata> {
+  if (detectSourceKind(inputUrl) === "imdb") {
+    try {
+      const imdbMetadata = await fetchImdbSuggestionMetadata(inputUrl);
+      if (imdbMetadata?.title || imdbMetadata?.imageUrl) {
+        return imdbMetadata;
+      }
+    } catch {
+      // Fall back to generic meta tags if IMDb's suggestion endpoint is unavailable.
+    }
+  }
+
   const response = await fetch(inputUrl, {
     headers: {
       "user-agent":

@@ -41,6 +41,18 @@ function inferExtension(imageUrl: string, contentType?: string | null): string {
   return ".jpg";
 }
 
+function isSupportedImageUrl(imageUrl: string, contentType?: string | null): boolean {
+  if (contentType) {
+    const normalizedType = contentType.split(";")[0].trim().toLowerCase();
+    if (EXT_BY_CONTENT_TYPE[normalizedType]) {
+      return true;
+    }
+  }
+
+  const extFromUrl = path.extname(new URL(imageUrl).pathname).toLowerCase();
+  return Boolean(CONTENT_TYPE_BY_EXT[extFromUrl]);
+}
+
 async function writeBinaryFile(buffer: Buffer, subDir: string, extension: string): Promise<string> {
   ensureStorageDirectories();
   const safeSubDir = subDir.replace(/[^a-z0-9/_-]/gi, "").replace(/^\//, "");
@@ -58,6 +70,11 @@ async function writeBinaryFile(buffer: Buffer, subDir: string, extension: string
 }
 
 export async function downloadRemoteImage(imageUrl: string, subDir: string): Promise<string> {
+  const parsedUrl = new URL(imageUrl);
+  if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+    throw new Error("Image URL must use HTTP or HTTPS");
+  }
+
   const response = await fetch(imageUrl, {
     headers: {
       "user-agent":
@@ -69,9 +86,14 @@ export async function downloadRemoteImage(imageUrl: string, subDir: string): Pro
     throw new Error(`Failed to download image (${response.status})`);
   }
 
+  const contentType = response.headers.get("content-type");
+  if (!isSupportedImageUrl(imageUrl, contentType)) {
+    throw new Error("URL does not point to a supported image");
+  }
+
   const arrayBuffer = await response.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
-  const extension = inferExtension(imageUrl, response.headers.get("content-type"));
+  const extension = inferExtension(imageUrl, contentType);
 
   return writeBinaryFile(buffer, subDir, extension);
 }

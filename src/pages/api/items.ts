@@ -134,6 +134,7 @@ export async function POST({
   const manualTitle = normalizeTextValue(formData.get("title"));
   const review = normalizeTextValue(formData.get("review"));
   const platform = normalizeTextValue(formData.get("platform"));
+  const manualArtworkUrl = normalizeTextValue(formData.get("artworkUrl"));
   const rating = parseRating(formData.get("rating"));
   const watchedDates = parseDates(formData.get("watchedDates"));
   const seasons = type === "tv" ? parseSeasons(formData) : [];
@@ -161,6 +162,15 @@ export async function POST({
   const manualArtworkFile = formData.get("artworkFile");
   if (manualArtworkFile instanceof File && manualArtworkFile.size > 0) {
     artworkPath = await saveUploadedImage(manualArtworkFile, `${type}/artwork`);
+  } else if (manualArtworkUrl) {
+    try {
+      artworkPath = await downloadRemoteImage(
+        manualArtworkUrl,
+        `${type}/artwork`,
+      );
+    } catch {
+      return redirectWithError("Could not download artwork from that URL.");
+    }
   } else if (inferredArtworkUrl) {
     try {
       artworkPath = await downloadRemoteImage(

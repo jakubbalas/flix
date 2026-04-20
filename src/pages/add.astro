@@ -129,7 +129,20 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
               class="w-full rounded-xl border border-dashed border-white/20 bg-black/20 px-3 py-2 text-sm"
             />
             <p class="text-xs text-[color:var(--text-muted)]">
-              If omitted, FliX tries to download artwork from source metadata.
+              File upload takes priority over an artwork URL.
+            </p>
+          </label>
+
+          <label class="space-y-2">
+            <span class="text-sm font-semibold">Artwork URL (optional)</span>
+            <input
+              type="url"
+              name="artworkUrl"
+              placeholder="https://example.com/poster.jpg"
+              class="w-full rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--accent)]"
+            />
+            <p class="text-xs text-[color:var(--text-muted)]">
+              If file and URL are omitted, FliX tries source metadata.
             </p>
           </label>
         </div>
