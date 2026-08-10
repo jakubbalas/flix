@@ -78,8 +78,14 @@ export async function downloadRemoteImage(imageUrl: string, subDir: string): Pro
   const response = await fetch(imageUrl, {
     headers: {
       "user-agent":
-        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36"
-    }
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36",
+      accept: "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+      referer: parsedUrl.hostname.endsWith("media-amazon.com")
+        ? "https://www.imdb.com/"
+        : `${parsedUrl.protocol}//${parsedUrl.host}/`,
+    },
+    redirect: "follow",
+    signal: AbortSignal.timeout(20_000),
   });
 
   if (!response.ok) {
@@ -93,6 +99,9 @@ export async function downloadRemoteImage(imageUrl: string, subDir: string): Pro
 
   const arrayBuffer = await response.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
+  if (buffer.length === 0) {
+    throw new Error("Downloaded image is empty");
+  }
   const extension = inferExtension(imageUrl, contentType);
 
   return writeBinaryFile(buffer, subDir, extension);

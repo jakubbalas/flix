@@ -51,6 +51,14 @@ Ingestion flow:
 - Download inferred artwork locally if available.
 - If metadata/artwork fetch fails, manual title and manual artwork upload still work.
 
+### IMDb artwork userscript
+
+[`scripts/imdb-artwork-copy.user.js`](scripts/imdb-artwork-copy.user.js) adds a
+**Copy artwork URL** button to IMDb media-viewer pages. Install Violentmonkey,
+open its dashboard, create a new script, and replace the template with this
+file's contents. The copied URL has IMDb's resize/crop transform removed and can
+be pasted into FliX's **Artwork URL** field.
+
 ## Features
 
 - Add and display films, TV shows, and games.

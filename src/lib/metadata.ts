@@ -14,6 +14,10 @@ interface ImdbSuggestionEntry {
   };
 }
 
+interface ImdbSuggestionPayload {
+  d?: ImdbSuggestionEntry[];
+}
+
 function decodeBasicEntities(text: string): string {
   return text
     .replace(/&amp;/g, "&")
@@ -94,43 +98,56 @@ async function fetchImdbSuggestionMetadata(inputUrl: string): Promise<RemoteMeta
     return null;
   }
 
-  const response = await fetch(
+  const endpoints = [
+    `https://v3.sg.media-imdb.com/suggestion/x/${imdbTitleId}.json`,
     `https://v2.sg.media-imdb.com/suggestion/t/${imdbTitleId}.json`,
-    {
-      headers: {
-        "user-agent":
-          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36",
-        accept: "application/json"
-      },
-      redirect: "follow"
+  ];
+
+  for (const endpoint of endpoints) {
+    try {
+      const response = await fetch(endpoint, {
+        headers: {
+          "user-agent":
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36",
+          accept: "application/json",
+          "accept-language": "en-US,en;q=0.9",
+        },
+        redirect: "follow",
+        signal: AbortSignal.timeout(10_000),
+      });
+
+      if (!response.ok) {
+        continue;
+      }
+
+      const payload = (await response.json()) as ImdbSuggestionPayload;
+      const exactMatch = payload.d?.find(
+        (entry) => entry.id?.toLowerCase() === imdbTitleId.toLowerCase(),
+      );
+
+      if (!exactMatch) {
+        continue;
+      }
+
+      return {
+        title: exactMatch.l?.trim() || null,
+        description: null,
+        imageUrl: normalizeAbsoluteUrl(endpoint, exactMatch.i?.imageUrl ?? null),
+      };
+    } catch {
+      // Try the next IMDb endpoint before falling back to the title page.
     }
-  );
-
-  if (!response.ok) {
-    return null;
   }
 
-  const payload = (await response.json()) as { d?: ImdbSuggestionEntry[] };
-  const exactMatch = payload.d?.find(
-    (entry) => entry.id?.toLowerCase() === imdbTitleId.toLowerCase()
-  );
-
-  if (!exactMatch) {
-    return null;
-  }
-
-  return {
-    title: exactMatch.l?.trim() || null,
-    description: null,
-    imageUrl: exactMatch.i?.imageUrl ?? null
-  };
+  return null;
 }
 
 export async function fetchRemoteMetadata(inputUrl: string): Promise<RemoteMetadata> {
+  let imdbMetadata: RemoteMetadata | null = null;
   if (detectSourceKind(inputUrl) === "imdb") {
     try {
-      const imdbMetadata = await fetchImdbSuggestionMetadata(inputUrl);
-      if (imdbMetadata?.title || imdbMetadata?.imageUrl) {
+      imdbMetadata = await fetchImdbSuggestionMetadata(inputUrl);
+      if (imdbMetadata?.imageUrl) {
         return imdbMetadata;
       }
     } catch {
@@ -138,16 +155,28 @@ export async function fetchRemoteMetadata(inputUrl: string): Promise<RemoteMetad
     }
   }
 
-  const response = await fetch(inputUrl, {
-    headers: {
-      "user-agent":
-        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36",
-      accept: "text/html,application/xhtml+xml"
-    },
-    redirect: "follow"
-  });
+  let response: Response;
+  try {
+    response = await fetch(inputUrl, {
+      headers: {
+        "user-agent":
+          "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36",
+        accept: "text/html,application/xhtml+xml",
+      },
+      redirect: "follow",
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch (error) {
+    if (imdbMetadata) {
+      return imdbMetadata;
+    }
+    throw error;
+  }
 
   if (!response.ok) {
+    if (imdbMetadata) {
+      return imdbMetadata;
+    }
     throw new Error(`Cannot fetch URL (${response.status})`);
   }
 
@@ -165,7 +194,7 @@ export async function fetchRemoteMetadata(inputUrl: string): Promise<RemoteMetad
   );
 
   return {
-    title: title?.trim() || null,
+    title: imdbMetadata?.title ?? title?.trim() ?? null,
     description: description?.trim() || null,
     imageUrl
   };
